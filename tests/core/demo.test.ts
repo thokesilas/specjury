@@ -72,7 +72,9 @@ describe('bundled Ledgerline sample case', () => {
   });
 
   it('keeps the CLI fixture files in sync with the bundled demo', () => {
-    expect(readFileSync(resolve(fixturesDir, 'demo-base.yaml'), 'utf8')).toBe(DEMO_BASE_SPEC);
-    expect(readFileSync(resolve(fixturesDir, 'demo-head.yaml'), 'utf8')).toBe(DEMO_HEAD_SPEC);
+    const normalize = (text: string): string => text.replace(/\r\n/g, '\n');
+    const fixture = (name: string): string => normalize(readFileSync(resolve(fixturesDir, name), 'utf8'));
+    expect(fixture('demo-base.yaml')).toBe(normalize(DEMO_BASE_SPEC));
+    expect(fixture('demo-head.yaml')).toBe(normalize(DEMO_HEAD_SPEC));
   });
 });
