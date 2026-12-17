@@ -61,9 +61,9 @@ Real captures of the production build with the bundled sample case and local rev
 
 ### Mobile (390 px)
 
-| Home | Studio | Review detail |
-| --- | --- | --- |
-| ![Mobile home](docs/screenshots/home-mobile.png) | ![Mobile studio](docs/screenshots/studio-mobile.png) | ![Mobile review detail](docs/screenshots/review-mobile.png) |
+| Home | Studio | Review detail | Docs |
+| --- | --- | --- | --- |
+| ![Mobile home](docs/screenshots/home-mobile.png) | ![Mobile studio](docs/screenshots/studio-mobile.png) | ![Mobile review detail](docs/screenshots/review-mobile.png) | ![Mobile documentation](docs/screenshots/docs-mobile.png) |
 
 ## Main features
 
