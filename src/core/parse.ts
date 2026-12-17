@@ -139,7 +139,8 @@ export function parseSpec(content: string): ParsedSpec {
   if (document.errors.length > 0) {
     const first = document.errors[0];
     const position = first?.linePos?.[0];
-    const reason = (first?.message ?? 'Unknown syntax error').split('\n')[0]?.trim() ?? 'Unknown syntax error';
+    const rawReason = (first?.message ?? 'Unknown syntax error').split('\n')[0]?.trim() ?? 'Unknown syntax error';
+    const reason = rawReason.replace(/\s+at line \d+, column \d+:?$/i, '').replace(/:$/, '');
     throw new SpecError('INVALID_SYNTAX', `YAML or JSON could not be parsed: ${reason}`, {
       line: position?.line,
       column: position?.col,

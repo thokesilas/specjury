@@ -104,7 +104,7 @@ export function createApp(options: CreateAppOptions): express.Express {
     if (config.isProduction) {
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
       );
     }
     next();
@@ -205,7 +205,7 @@ export function createApp(options: CreateAppOptions): express.Express {
       if (bytes > config.maxSpecBytes) {
         sizeIssues.push({
           path: `${side}.content`,
-          message: `The ${side} spec is ${formatBytes(bytes)}; the limit is ${formatBytes(config.maxSpecBytes)}.`,
+          message: `The ${side} spec is ${formatBytes(bytes)} (${bytes.toLocaleString('en-US')} bytes); the limit is ${formatBytes(config.maxSpecBytes)} (${config.maxSpecBytes.toLocaleString('en-US')} bytes).`,
         });
       }
     }

@@ -275,6 +275,7 @@ describe('security controls', () => {
       expect(response.headers['cross-origin-opener-policy']).toBe('same-origin');
       expect(response.headers['content-security-policy']).toContain("default-src 'self'");
       expect(response.headers['content-security-policy']).toContain("script-src 'self'");
+      expect(response.headers['content-security-policy']).toContain("font-src 'self' data:");
       expect(response.headers['content-security-policy']).toContain("frame-ancestors 'none'");
     } finally {
       production.cleanup();

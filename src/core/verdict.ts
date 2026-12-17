@@ -31,7 +31,7 @@ export function buildVerdict(
     return {
       level,
       label: 'Major release required',
-      summary: `${plural(counts.breaking, 'breaking change')} require a new major version.`,
+      summary: `${plural(counts.breaking, 'breaking change')} ${counts.breaking === 1 ? 'requires' : 'require'} a new major version.`,
       suggestedVersion,
       proposedVersion,
       baseVersion,
@@ -40,11 +40,16 @@ export function buildVerdict(
   }
 
   if (level === 'minor') {
-    const reviewNote = counts.risky > 0 ? ` ${plural(counts.risky, 'risky change')} still need a human call.` : '';
+    const reviewNote =
+      counts.risky > 0
+        ? ` ${plural(counts.risky, 'risky change')} still ${counts.risky === 1 ? 'needs' : 'need'} a human call.`
+        : '';
     return {
       level,
       label: 'Minor release recommended',
-      summary: `No breaking changes. ${plural(counts.compatible, 'compatible change')} support a minor release.${reviewNote}`,
+      summary: `No breaking changes. ${plural(counts.compatible, 'compatible change')} ${
+        counts.compatible === 1 ? 'supports' : 'support'
+      } a minor release.${reviewNote}`,
       suggestedVersion,
       proposedVersion,
       baseVersion,
@@ -55,7 +60,9 @@ export function buildVerdict(
   if (level === 'patch') {
     const summary =
       counts.risky > 0
-        ? `No breaking changes. ${plural(counts.risky, 'risky change')} need a human call before shipping; keep the release to a patch.`
+        ? `No breaking changes. ${plural(counts.risky, 'risky change')} ${
+            counts.risky === 1 ? 'needs' : 'need'
+          } a human call before shipping; keep the release to a patch.`
         : 'Documentation only. No contract behavior changed; ship as a patch.';
     return {
       level,
