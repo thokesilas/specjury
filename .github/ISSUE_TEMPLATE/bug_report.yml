@@ -1,0 +1,86 @@
+name: Bug report
+description: Report something that is broken or misleading in SpecJury.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please do **not** include real secrets, private customer specs, or security exploit details. For vulnerabilities, follow SECURITY.md instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior, including the exact error message or finding if relevant.
+      placeholder: "When I ..., SpecJury ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: What should have happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Core rule engine / verdict
+        - Parser / validation
+        - Studio (web UI)
+        - HTTP API / database
+        - CLI
+        - Documentation
+        - Build / tooling
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps, commands, or a small synthetic OpenAPI snippet. Remove anything sensitive.
+      placeholder: |
+        1. Start with `npm start`
+        2. Open `/studio`
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SpecJury version or commit
+      placeholder: "1.0.0 or commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Node version, OS, browser (if UI), and install method.
+      placeholder: "Node 22.13.0, Windows 11, Chrome 140, local build"
+    validations:
+      required: true
+  - type: dropdown
+    id: reproduce-cli
+    attributes:
+      label: Does it reproduce with the CLI?
+      options:
+        - "Yes"
+        - "No"
+        - "Not applicable / haven't tried"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I removed secrets, customer data, and private URLs from this report.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true
