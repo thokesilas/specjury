@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build server, CLI, and studio
+        run: npm run build
+
+      - name: CLI sample smoke test
+        run: |
+          node dist/cli.js check tests/fixtures/demo-base.yaml tests/fixtures/demo-head.yaml --fail-on never --format json > specjury-report.json
+          node -e "const r = require('./specjury-report.json'); if (r.verdict.level !== 'major' || r.verdict.suggestedVersion !== '2.0.0' || r.counts.total !== 29) { console.error('Unexpected sample verdict'); process.exit(1); }"
+
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=high
