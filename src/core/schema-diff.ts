@@ -31,7 +31,7 @@ export function createSchemaEnv(
 }
 
 const DOC_KEYS = ['title', 'description', 'examples', 'example', 'externalDocs'] as const;
-const COMPOSITION_KEYS = ['allOf', 'oneOf', 'anyOf', 'not', 'discriminator'] as const;
+const COMPOSITION_KEYS = ['allOf', 'oneOf', 'anyOf', 'not', 'discriminator', 'if', 'then', 'else'] as const;
 const ACCESS_KEYS = ['readOnly', 'writeOnly'] as const;
 const BOOLEAN_BOUND_KEYS = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum']);
 const HANDLED_KEYS = new Set<string>([
@@ -65,9 +65,6 @@ const HANDLED_KEYS = new Set<string>([
   '$ref',
   ...DOC_KEYS,
   ...COMPOSITION_KEYS,
-  'if',
-  'then',
-  'else',
 ]);
 
 function hasOwn(value: Record<string, unknown>, key: string): boolean {
@@ -256,9 +253,9 @@ function diffEnums(
   const newValues = allowedValues(newSchema);
   if (oldValues === null && newValues === null) return;
 
+  // Display strings may be truncated; equality must always use the full sorted sets.
   const before = oldValues ? `[${showSet(oldValues)}]` : 'unrestricted';
   const after = newValues ? `[${showSet(newValues)}]` : 'unrestricted';
-  if (before === after) return;
 
   const root = `${where(target, schemaPath)} — allowed values`;
   let impact: Impact;
@@ -273,9 +270,9 @@ function diffEnums(
     impact = target.mode === 'request' ? 'compatible' : 'risky';
     detail = `Allowed values are no longer restricted (was ${before}).`;
     title = `${root} expanded to any value`;
-  } else {
-    const oldSet = new Set(oldValues ?? []);
-    const newSet = new Set(newValues ?? []);
+  } else if (oldValues !== null && newValues !== null) {
+    const oldSet = new Set(oldValues);
+    const newSet = new Set(newValues);
     const removed = [...oldSet].filter((value) => !newSet.has(value)).sort();
     const added = [...newSet].filter((value) => !oldSet.has(value)).sort();
     if (removed.length === 0 && added.length === 0) return;
@@ -292,6 +289,8 @@ function diffEnums(
       title = added.length > 0 ? `${root} expanded` : `${root} narrowed`;
     }
     detail = `Allowed values changed: ${parts.join('; ')}.`;
+  } else {
+    return;
   }
 
   let migration: string | null = null;
@@ -804,9 +803,9 @@ function diffSchemaNode(
       emit(env, target, schemaPath, {
         ruleId: 'schema.composition.changed',
         impact: 'risky',
-        title: `${where(target, schemaPath)} — composed schema changed`,
+        title: `${where(target, schemaPath)} — composed or conditional schema changed`,
         detail:
-          'A composed or conditional schema (allOf, oneOf, anyOf, not, or discriminator) changed. The engine reports it for manual review instead of guessing compatibility.',
+          'A composed or conditional schema (allOf, oneOf, anyOf, not, discriminator, or if/then/else) changed. The engine reports it for manual review instead of guessing compatibility.',
         migration: 'Review generated clients and contract tests for this schema before shipping.',
       });
     }

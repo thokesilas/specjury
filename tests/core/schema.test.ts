@@ -223,6 +223,47 @@ describe('schema enum and const changes', () => {
     expectSingleFinding(result, { ruleId: 'schema.enum.changed', impact: 'breaking' });
   });
 
+  it('detects enum changes hidden beyond the first eight displayed values', () => {
+    const base = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+    const replaced = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'j'];
+
+    const requestReplaced = reviewSchema({ type: 'string', enum: base }, { type: 'string', enum: replaced }, 'request');
+    const requestFinding = expectSingleFinding(requestReplaced, {
+      ruleId: 'schema.enum.changed',
+      impact: 'breaking',
+    });
+    expect(requestFinding.detail).toContain('i');
+    expect(requestFinding.detail).toContain('j');
+
+    const requestRemoved = reviewSchema(
+      { type: 'string', enum: base },
+      { type: 'string', enum: base.slice(0, 8) },
+      'request',
+    );
+    expectSingleFinding(requestRemoved, { ruleId: 'schema.enum.changed', impact: 'breaking' });
+
+    const responseAdded = reviewSchema(
+      { type: 'string', enum: base },
+      { type: 'string', enum: [...base, 'j'] },
+      'response',
+    );
+    expectSingleFinding(responseAdded, { ruleId: 'schema.enum.changed', impact: 'risky' });
+
+    const responseRemoved = reviewSchema(
+      { type: 'string', enum: base },
+      { type: 'string', enum: base.slice(0, 8) },
+      'response',
+    );
+    expectSingleFinding(responseRemoved, { ruleId: 'schema.enum.changed', impact: 'compatible' });
+
+    const identical = reviewSchema(
+      { type: 'string', enum: base },
+      { type: 'string', enum: [...base] },
+      'response',
+    );
+    expect(identical.findings).toHaveLength(0);
+  });
+
   it('handles enum added where none existed', () => {
     expectSingleFinding(reviewSchema({ type: 'string' }, { type: 'string', enum: ['a', 'b'] }, 'request'), {
       ruleId: 'schema.enum.changed',
@@ -439,6 +480,25 @@ describe('schema blind spots are surfaced, never silently dropped', () => {
     const head = { oneOf: [{ type: 'string' }, { type: 'boolean' }] };
     const result = reviewSchema(base, head, 'response', { openapi: '3.1.0' });
     expectSingleFinding(result, { ruleId: 'schema.composition.changed', impact: 'risky' });
+  });
+
+  it('reports if/then/else conditional schema changes for manual review', () => {
+    const base = { type: 'string' };
+    const head = { type: 'string', if: { minLength: 5 }, then: { maxLength: 10 }, else: { const: 'x' } };
+    const result = reviewSchema(base, head, 'response', { openapi: '3.1.0' });
+    const finding = expectSingleFinding(result, { ruleId: 'schema.composition.changed', impact: 'risky' });
+    expect(finding.detail).toMatch(/conditional/i);
+
+    const changedThen = reviewSchema(head, { ...head, then: { maxLength: 20 } }, 'request', { openapi: '3.1.0' });
+    expectSingleFinding(changedThen, { ruleId: 'schema.composition.changed', impact: 'risky' });
+
+    const docsOnly = reviewSchema(
+      { type: 'string', if: { minLength: 5, description: 'Old' }, then: { maxLength: 10 } },
+      { type: 'string', if: { minLength: 5, description: 'New' }, then: { maxLength: 10 } },
+      'response',
+      { openapi: '3.1.0' },
+    );
+    expect(docsOnly.findings).toHaveLength(0);
   });
 
   it('ignores docs-only edits inside a composition without emitting findings', () => {

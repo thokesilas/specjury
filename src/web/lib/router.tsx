@@ -1,5 +1,40 @@
 import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 
+export type Route =
+  | { name: 'home' }
+  | { name: 'studio' }
+  | { name: 'reviews' }
+  | { name: 'review'; id: string }
+  | { name: 'docs' }
+  | { name: 'not-found' };
+
+export function matchRoute(rawPathname: string): Route {
+  const pathname = rawPathname.replace(/\/+$/, '') || '/';
+  if (pathname === '/') return { name: 'home' };
+  if (pathname === '/studio') return { name: 'studio' };
+  if (pathname === '/reviews') return { name: 'reviews' };
+  if (pathname === '/docs') return { name: 'docs' };
+  const reviewMatch = /^\/reviews\/([^/]+)$/.exec(pathname);
+  if (reviewMatch?.[1]) {
+    try {
+      return { name: 'review', id: decodeURIComponent(reviewMatch[1]) };
+    } catch {
+      return { name: 'not-found' };
+    }
+  }
+  return { name: 'not-found' };
+}
+
+export function decodeHashTarget(hash: string): string | null {
+  if (!hash || hash === '#') return null;
+  const raw = hash.slice(1);
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 export interface AppLocation {
   pathname: string;
   search: string;

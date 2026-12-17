@@ -1,38 +1,13 @@
 import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Nav } from './components/Nav';
-import { useAppLocation } from './lib/router';
+import { decodeHashTarget, matchRoute, useAppLocation } from './lib/router';
 import { DocsPage } from './pages/DocsPage';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ReviewDetailPage } from './pages/ReviewDetailPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { StudioPage } from './pages/StudioPage';
-
-type Route =
-  | { name: 'home' }
-  | { name: 'studio' }
-  | { name: 'reviews' }
-  | { name: 'review'; id: string }
-  | { name: 'docs' }
-  | { name: 'not-found' };
-
-export function matchRoute(rawPathname: string): Route {
-  const pathname = rawPathname.replace(/\/+$/, '') || '/';
-  if (pathname === '/') return { name: 'home' };
-  if (pathname === '/studio') return { name: 'studio' };
-  if (pathname === '/reviews') return { name: 'reviews' };
-  if (pathname === '/docs') return { name: 'docs' };
-  const reviewMatch = /^\/reviews\/([^/]+)$/.exec(pathname);
-  if (reviewMatch?.[1]) {
-    try {
-      return { name: 'review', id: decodeURIComponent(reviewMatch[1]) };
-    } catch {
-      return { name: 'not-found' };
-    }
-  }
-  return { name: 'not-found' };
-}
 
 export default function App() {
   const location = useAppLocation();
@@ -47,9 +22,9 @@ export default function App() {
     else if (route.name === 'not-found') document.title = 'Page not found · SpecJury';
 
     if (location.hash) {
-      const targetId = decodeURIComponent(location.hash.slice(1));
+      const targetId = decodeHashTarget(location.hash);
       const frame = window.requestAnimationFrame(() => {
-        const target = document.getElementById(targetId);
+        const target = targetId ? document.getElementById(targetId) : null;
         if (target) target.scrollIntoView({ block: 'start' });
         else window.scrollTo(0, 0);
       });
